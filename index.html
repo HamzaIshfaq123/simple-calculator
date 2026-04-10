@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .buttons-grid {
+        display: grid;
+        width: 30px;
+        /* This creates exactly 4 columns of equal width */
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 5px;
+    }
+    .display {
+        background-color: #222;
+        color: #fff;
+        width: 100px;
+        font-size: 1rem;
+        text-align: right;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+    }
+    </style>
+</head>
+<body>
+    <h2>Calculator</h2>
+    <div>
+        <div id="history" class="history-text"></div>
+        <input type="text" class="display" id="display" readonly>
+        <div class="buttons-grid">
+        <button class="btn" onclick="clearDisplay()">C</button>
+        <button class="btn" onclick="appendToDisplay('/')">/</button>
+        <button class="btn" onclick="appendToDisplay('*')">*</button>
+        <button class="btn" onclick="backspace()">&larr;</button>
+
+        <button class="btn" onclick="appendToDisplay('7')">7</button>
+        <button class="btn" onclick="appendToDisplay('8')">8</button>
+        <button class="btn" onclick="appendToDisplay('9')">9</button>
+        <button class="btn" onclick="appendToDisplay('-')">-</button>
+
+        <button class="btn" onclick="appendToDisplay('4')">4</button>
+        <button class="btn" onclick="appendToDisplay('5')">5</button>    
+        <button class="btn" onclick="appendToDisplay('6')">6</button>
+        <button class="btn" onclick="appendToDisplay('+')">+</button>
+        <button class="btn" onclick="appendToDisplay('^')">^</button>
+
+        <button class="btn" onclick="appendToDisplay('1')">1</button>
+        <button class="btn" onclick="appendToDisplay('2')">2</button>
+        <button class="btn" onclick="appendToDisplay('3')">3</button>
+        <button class="btn equal" onclick="calculate()">=</button>
+
+        <button class="btn zero" onclick="appendToDisplay('0')">0</button>
+        <button class="btn" onclick="appendToDisplay('.')">.</button>
+    </div>
+
+<script>
+    const historyDisplay = document.getElementById("history");
+    const display = document.getElementById("display");
+
+    // for keyboard
+    document.addEventListener("keydown", function(event) {
+    let key = event.key;
+
+    // ^ console logs as dead. So, handling that case
+    if (event.code === "Digit6" && event.shiftKey) {
+        key = "^";
+    }
+    // Allowed Numbers and Operators
+    const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '^', '.'];
+
+    if (allowedKeys.includes(key)) {
+        appendToDisplay(key);
+    }
+
+    // Handle 'Enter' for Calculate
+    if (key === "Enter") {
+        calculate();
+    }
+
+    // Handle 'Backspace'
+    if (key === "Backspace") {
+        backspace();
+    }
+
+    // 4. Handle 'Escape' for Clear (C)
+    if (key === "Escape") {
+        clearDisplay();
+    }
+});
+
+    function appendToDisplay(input) {
+    const operators = ['+', '-', '*', '/', '^'];
+    // Get last character from input value
+    const lastChar = display.value.slice(-1); 
+
+    // prevents double entry for operators
+    if (operators.includes(input)) {
+        if (operators.includes(lastChar)) {
+            display.value = display.value.slice(0, -1) + input;
+            return;
+        }
+
+        // Chaining logic
+        const hasOperator = operators.some(op => display.value.includes(op));
+        if (hasOperator && input !== '^') {
+            calculateWithOperator(input);
+            return;
+        }
+    }
+
+    // Normal appending
+    display.value += input;
+}
+
+    function clearDisplay() {
+        display.value = "";
+    }
+
+    function backspace() {
+    // If it's "Error", clear it immediately.
+    if (display.value === "Error") {
+        clearDisplay();
+    } 
+    // If it's not an error, check if we can slice it
+    else if (display.value.length > 1) {
+        display.value = display.value.slice(0, -1);
+    } 
+    // 3. Otherwise, reset to "0"
+    else {
+        display.value = "0";
+    }
+    }
+
+    function calculateWithOperator(nextOp) {
+        try {
+            // ^ works as ** internally 
+            let expression = display.value.replace(/\^/g, '**');
+            const result = eval(expression);
+            // Move the expression operator to the History line
+            historyDisplay.innerText = display.value + " " + nextOp;
+            // Show result + the next operator clicked
+            display.value = Number(result.toFixed(4)) + nextOp;
+        } catch {
+            display.value = "Error";
+        }
+    }
+
+    function calculate() {
+    try {
+        // ^ works as ** internally 
+        let expression = display.value.replace(/\^/g, '**');
+        const result = eval(expression);
+        
+        // Move the final expression to history
+        historyDisplay.innerText = display.value + " =";
+
+        // Round to 4 decimal places 
+        display.value = Number(result.toFixed(4));
+        
+    } catch (error) {
+        display.value = "Error";
+    }
+}
+</script>
+</html>
