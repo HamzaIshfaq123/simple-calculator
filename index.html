@@ -22,61 +22,225 @@
         margin-bottom: 10px;
         border-radius: 5px;
     }
+    .calculator-container {
+    display: flex;
+    justify-content: center;
+    align-items: stretch; /* Forces equal height */
+    gap: 20px;
+    margin-top: 50px;
+    font-family: sans-serif;
+}
+
+.calculator-box {
+    background: #1f1f1f;
+    padding: 20px;
+    border-radius: 10px;
+    width: 320px;
+}
+
+.history-panel {
+    background: #1f1f1f;
+    width: 250px;
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+}
+
+#history-list {
+    flex-grow: 1;
+    overflow-y: auto; /* This makes it scrollable */
+    max-height: 150px; /* Adjust based on your calculator height */
+    margin-top: 10px;
+    padding-right: 5px;
+}
+
+/* Styling the history entries */
+/* .history-item {
+    text-align: right;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+} */
+
+.history-item .eq {
+    color: #999;
+    font-size: 0.85rem;
+    display: block;
+}
+
+.history-item .res {
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: block;
+}
+
+/* Scrollbar styling for a "neat" look */
+#history-list::-webkit-scrollbar {
+    width: 4px;
+}
+#history-list::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+h2{
+    color: white;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    padding: 10px 0;
+}
+
+.history-text-wrapper {
+    text-align: right;
+    flex-grow: 1;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
+.history-text-wrapper:hover {
+    background: #333; /* Darkens the item when they hover over it */
+}
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    color: #ff5f56;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+.delete-btn:hover {
+    transform: scale(1.2);
+}
+
+.upper-display {
+    height: 20px;
+    text-align: right;
+    color: #888; /* Greyed out text */
+    font-size: 0.9rem;
+    padding: 0 5px;
+    margin-bottom: 2px;
+    overflow: hidden;
+    white-space: nowrap;
+}
     </style>
 </head>
 <body>
-    <h2>Calculator</h2>
-    <div>
-        <div id="history" class="history-text"></div>
+    <div class="variable-manager">
+    <h3>Manage Variables</h3>
+    <input type="text" id="var-name" placeholder="Name (e.g. x)">
+    <input type="number" id="var-value" placeholder="Value (e.g. 10)">
+    <button onclick="addVariable()">Add Variable</button>
+    
+    <ul id="variable-list">
+        </ul>
+</div>
+    <div class="calculator-container">
+    <div class="calculator-box">
+        <h2>Scientific Calculator</h2>
+        <div id="upper-display" class="upper-display"></div>
         <input type="text" class="display" id="display" readonly>
+
+        <div class="scientific-keys">
+            <button class="btn" onclick="appendToDisplay('sqrt(')">sqrt</button>
+            <button class="btn" onclick="appendToDisplay('sin(')">sin</button>
+            <button class="btn" onclick="appendToDisplay('cos(')">cos</button>
+            <button class="btn" onclick="appendToDisplay('tan(')">tan</button>
+            <button class="btn" onclick="appendToDisplay('(')">(</button>
+            <button class="btn" onclick="appendToDisplay(')')">)</button>
+        </div>
+
         <div class="buttons-grid">
-        <button class="btn" onclick="clearDisplay()">C</button>
-        <button class="btn" onclick="appendToDisplay('/')">/</button>
-        <button class="btn" onclick="appendToDisplay('*')">*</button>
-        <button class="btn" onclick="backspace()">&larr;</button>
+            <button class="btn" onclick="appendToDisplay('pi')">π</button>
+            <button class="btn" onclick="appendToDisplay('e')">e</button>
 
-        <button class="btn" onclick="appendToDisplay('7')">7</button>
-        <button class="btn" onclick="appendToDisplay('8')">8</button>
-        <button class="btn" onclick="appendToDisplay('9')">9</button>
-        <button class="btn" onclick="appendToDisplay('-')">-</button>
+            <button class="btn" onclick="clearDisplay()">C</button>
+            <button class="btn" onclick="appendToDisplay('/')">/</button>
+            <button class="btn" onclick="appendToDisplay('x')">x</button>
+            <button class="btn" onclick="backspace()">&larr;</button>
 
-        <button class="btn" onclick="appendToDisplay('4')">4</button>
-        <button class="btn" onclick="appendToDisplay('5')">5</button>    
-        <button class="btn" onclick="appendToDisplay('6')">6</button>
-        <button class="btn" onclick="appendToDisplay('+')">+</button>
-        <button class="btn" onclick="appendToDisplay('^')">^</button>
+            <button class="btn" onclick="appendToDisplay('7')">7</button>
+            <button class="btn" onclick="appendToDisplay('8')">8</button>
+            <button class="btn" onclick="appendToDisplay('9')">9</button>
+            <button class="btn" onclick="appendToDisplay('-')">-</button>
 
-        <button class="btn" onclick="appendToDisplay('1')">1</button>
-        <button class="btn" onclick="appendToDisplay('2')">2</button>
-        <button class="btn" onclick="appendToDisplay('3')">3</button>
-        <button class="btn equal" onclick="calculate()">=</button>
+            <button class="btn" onclick="appendToDisplay('4')">4</button>
+            <button class="btn" onclick="appendToDisplay('5')">5</button>    
+            <button class="btn" onclick="appendToDisplay('6')">6</button>
+            <button class="btn" onclick="appendToDisplay('+')">+</button>
+            <button class="btn" onclick="appendToDisplay('^')">^</button>
 
-        <button class="btn zero" onclick="appendToDisplay('0')">0</button>
-        <button class="btn" onclick="appendToDisplay('.')">.</button>
+            <button class="btn" onclick="appendToDisplay('1')">1</button>
+            <button class="btn" onclick="appendToDisplay('2')">2</button>
+            <button class="btn" onclick="appendToDisplay('3')">3</button>
+            <button class="btn equal" onclick="calculate()">=</button>
+
+            <button class="btn zero" onclick="appendToDisplay('0')">0</button>
+            <button class="btn" onclick="appendToDisplay('.')">.</button>
+        </div>
     </div>
 
+    <div class="history-panel">
+        <h3>History</h3>
+        <div id="history-list"></div>
+        <button class="clear-history-btn" onclick="clearHistory()">Clear History</button>
+    </div>
+</div>
+            <!-- <div id="history-list"></div> -->
+
 <script>
-    const historyDisplay = document.getElementById("history");
+    const historyDisplay = document.getElementById("history-list");
     const display = document.getElementById("display");
+
+    // array for saving history
+    let calculationHistory = [];
+    // flag for identifying new calculation
+    let isNewCalculation = false;
 
     // for keyboard
     document.addEventListener("keydown", function(event) {
+
+    // If the user is typing in the variable name or value boxes, STOP.
+    if (event.target.id === "var-name" || event.target.id === "var-value") {
+        return; 
+    }
+    
     let key = event.key;
+
+    // 1. Allow Numbers and Operators
+    const isNumberOrOperator = /[0-9+\-*/^().]/.test(key);
+    // event.preventDefault(); // <--- THIS STOP THE SECOND NUMBER
+    
+    // 2. Allow Alphabetical characters (for variables)
+    const isLetter = /[a-zA-Z]/.test(key);
 
     // ^ console logs as dead. So, handling that case
     if (event.code === "Digit6" && event.shiftKey) {
         key = "^";
     }
     // Allowed Numbers and Operators
-    const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '^', '.'];
+    // const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', 'x', 'X', '/', '^', '.'];
+    // 2. This pattern says: "Allow 0-9, all letters a-z, and math symbols"
+    const allowedKeys = /[0-9a-zA-Z+\-*/^().]/.test(key);
 
-    if (allowedKeys.includes(key)) {
+    if (allowedKeys && key.length === 1) {
         appendToDisplay(key);
     }
 
     // Handle 'Enter' for Calculate
     if (key === "Enter") {
+    // Only calculate if the display isn't empty and isn't just a "0"
+    if (display.value && display.value !== "0") {
         calculate();
+    }
     }
 
     // Handle 'Backspace'
@@ -90,32 +254,100 @@
     }
 });
 
-    function appendToDisplay(input) {
-    const operators = ['+', '-', '*', '/', '^'];
-    // Get last character from input value
-    const lastChar = display.value.slice(-1); 
+// 1. The Variable Registry (Global)
+let userVariables = {};
 
-    // prevents double entry for operators
-    if (operators.includes(input)) {
-        if (operators.includes(lastChar)) {
-            display.value = display.value.slice(0, -1) + input;
-            return;
-        }
+// 2. The Blacklist (Reserved Names)
+const reservedNames = ['pi', 'e', 'sin', 'cos', 'tan', 'sqrt'];
 
-        // Chaining logic
-        const hasOperator = operators.some(op => display.value.includes(op));
-        if (hasOperator && input !== '^') {
-            calculateWithOperator(input);
-            return;
-        }
+function addVariable() {
+    const nameInput = document.getElementById('var-name');
+    const valueInput = document.getElementById('var-value');
+    const name = nameInput.value.trim().toLowerCase();
+    const value = parseFloat(valueInput.value);
+
+    // Validation
+    if (!name || isNaN(value)) {
+        alert("Please enter both a name and a number.");
+        return;
+    }
+    if (reservedNames.includes(name)) {
+        alert(`Cannot use "${name}" as it is a reserved math constant/function.`);
+        return;
     }
 
-    // Normal appending
-    display.value += input;
+    // Store in our object
+    userVariables[name] = value;
+
+    // Clear inputs
+    nameInput.value = "";
+    valueInput.value = "";
+
+    // Update the bulleted list display
+    updateVariableList();
 }
 
+function updateVariableList() {
+    const list = document.getElementById('variable-list');
+    list.innerHTML = ""; // Clear current list - not the object
+
+    for (let name in userVariables) {
+        const li = document.createElement('li');
+        li.textContent = `${name} = ${userVariables[name]}`;
+        list.appendChild(li);
+    }
+}
+
+function appendToDisplay(input) {
+    const operators = ['+', '-', 'x', '/', '^'];
+    const isLetter = /[a-z]/i.test(input); // Check if the input is a letter
+    const lastChar = display.value.slice(-1);
+
+    // If it's a letter, we don't want to run operator-swap logic
+    if (isLetter) {
+        if (isNewCalculation || display.value === "0") {
+            display.value = input; // This replaces the 0 with your letter!
+            isNewCalculation = false;
+        } else {
+            display.value += input;
+        }
+        return; // Still return here to avoid the operator logic below
+    }
+
+    // FRESH START LOGIC
+    if (isNewCalculation) {
+        // Reset the flag immediately
+        isNewCalculation = false; 
+
+        // If it's a number/pi/e, REPLACE the display - dont replace if it's oprator
+        if (!operators.includes(input)) {
+            display.value = input;
+            return; // We are done here
+        }
+        
+    }
+    isNewCalculation = false;
+    
+
+    // Prevent double operators (Swap logic)
+    if (operators.includes(input) && operators.includes(lastChar)) {
+        display.value = display.value.slice(0, -1) + input;
+        return;
+    }
+
+    // Standard Append
+    if (display.value === "0" && !operators.includes(input) && input !== '.' && input !== '(') {
+        display.value = input;
+    } else {
+        display.value += input;
+    }
+} 
+
+    // this function clears the display when esc or c is pressed 
     function clearDisplay() {
         display.value = "";
+        document.getElementById("upper-display").innerText = ""; // Clear the ghost text
+        isNewCalculation = false;
     }
 
     function backspace() {
@@ -133,35 +365,128 @@
     }
     }
 
-    function calculateWithOperator(nextOp) {
-        try {
-            // ^ works as ** internally 
-            let expression = display.value.replace(/\^/g, '**');
-            const result = eval(expression);
-            // Move the expression operator to the History line
-            historyDisplay.innerText = display.value + " " + nextOp;
-            // Show result + the next operator clicked
-            display.value = Number(result.toFixed(4)) + nextOp;
-        } catch {
-            display.value = "Error";
-        }
-    }
-
     function calculate() {
     try {
-        // ^ works as ** internally 
-        let expression = display.value.replace(/\^/g, '**');
-        const result = eval(expression);
+        // Capture what the user sees BEFORE changing it to internal code
+        const userView = display.value;
+        const upperDisplay = document.getElementById("upper-display");
+
+
+        const lastChar = userView.slice(-1);
+        const operators = ['+', '-', 'x', 'X', '/', '^', '*'];
+
+        // if last character is operator, return this error
+        if (operators.includes(lastChar)) {
+        display.value = "Incomplete Expression";
+        isNewCalculation = true;
+        return;
+        }
+
+        // --- NEW: VARIABLE SWAPPING ---
+        let expression = userView;
         
-        // Move the final expression to history
-        historyDisplay.innerText = display.value + " =";
+        // Loop through all saved variables and replace names with values
+        for (let name in userVariables) {
+            // We use a "Word Boundary" (\b) so that variable 'x' 
+            // doesn't accidentally replace the 'x' inside 'sqrt'
+            const regex = new RegExp(`\\b${name}\\b`, 'g');
+            expression = expression.replace(regex, userVariables[name]);
+        }
+        // ------------------------------
+
+        // ^ works as ** internally 
+        expression = expression.replace(/\^/g, '**');
+
+        // This translates the "Human" × into the "Computer" *
+        expression = expression.replace(/x/g, '*');
+        expression = expression.replace(/X/g, '*');
+        expression = expression.replace(/pi/g, 'Math.PI');
+        expression = expression.replace(/e/g, 'Math.E');
+
+        // Conversion factor: Degrees to Radians (PI / 180)
+        const degToRad = "(Math.PI / 180)";
+
+        expression = expression.replace(/sqrt/g, 'Math.sqrt');
+        expression = expression.replace(/sin\(/g, `Math.sin(${degToRad} * `);
+        expression = expression.replace(/cos\(/g, `Math.cos(${degToRad} * `);
+        expression = expression.replace(/tan\(/g, `Math.tan(${degToRad} * `);
+
+        let result = eval(expression);
+
+        if (result === Infinity || result === -Infinity) {
+        display.value = "Cannot divide by 0";
+        isNewCalculation = true;
+        return; // Stop here so we don't save Infinity to history
+        }
+
+        upperDisplay.innerText = userView + " =";
+
+        // Create the full string for history
+        const historyEntry = `${userView} = ${Number(result.toFixed(4))}`;
+
+        // Add to the start of our array (so newest is at the top)
+        calculationHistory.unshift(historyEntry);
 
         // Round to 4 decimal places 
         display.value = Number(result.toFixed(4));
-        
+        updateHistorySidebar();
+        isNewCalculation = true;
     } catch (error) {
-        display.value = "Error";
+        if (error instanceof SyntaxError) {
+            display.value = "Format Error";
+        } else if (error instanceof ReferenceError) {
+            display.value = "Unknown Variable";
+        } else {
+            display.value = "Invalid Expression";
+        }
+        isNewCalculation = true;
     }
+}
+
+// Input: None. Action: Clears and repopulates the history sidebar with delete buttons. Output: Updated UI.
+function updateHistorySidebar() {
+    const list = document.getElementById("history-list");
+    list.innerHTML = "";
+
+    calculationHistory.forEach((item, index) => {
+        const parts = item.split(" = ");
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const resultValue = parts[1];
+
+        // We wrap the text and the button separately
+        div.innerHTML = `
+            <button class="delete-btn" onclick="deleteHistoryItem(${index})">🗑️</button>
+            <div class="history-text-wrapper" onclick="loadHistory('${resultValue}')">
+                <span class="eq">${parts[0]} =</span>
+                <span class="res">${parts[1]}</span>
+            </div>
+        `;
+        list.appendChild(div);
+    });
+}
+// Input: Integer (index of the item). Action: Removes item from array and refreshes UI. Output: Shorter history list.
+function deleteHistoryItem(index) {
+    // Remove 1 item at the specific index
+    calculationHistory.splice(index, 1);
+    
+    // Refresh the sidebar to show the change
+    updateHistorySidebar();
+}
+
+// clears the entire history
+function clearHistory() {
+    calculationHistory = [];
+    updateHistorySidebar();
+}
+
+// Input: String (the result from history). Action: Transfers result to main display. Output: Updated display.
+function loadHistory(value) {
+    display.value = value;
+    // Set this to true so if the user types a number next, it clears the screen
+    // but if they type an operator (+, -, etc), it continues the math!
+    isNewCalculation = true; 
 }
 </script>
 </html>
